@@ -1,0 +1,11 @@
+- name: "GitHub self-hosted runner installation"
+  hosts: all
+  gather_facts: yes
+  become: true
+  #vars_prompt:
+  #- name: gh_token
+  #  prompt: Token for GitHub
+  #  private: true
+
+  roles:
+    - ghrunner-install

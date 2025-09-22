@@ -1,0 +1,56 @@
+---
+
+- set_fact:
+    app_home: []
+  tags: always
+
+- name: "User setup"
+  include_tasks: 
+    file: user.yaml
+    apply:
+      tags:
+        - user
+  tags: user
+
+- name: "Docker setup"
+  include_tasks: 
+    file:  docker.yaml
+    apply:
+      tags:
+        - docker
+  tags: docker
+
+- name: "Maven setup"
+  include_tasks: 
+    file: maven.yaml
+    apply:
+      tags:
+        - maven
+  tags: maven
+
+- name: "Nuget setup"
+  include_tasks: 
+    file: nuget.yaml
+    apply:
+      tags:
+        - nuget
+  tags: nuget
+
+- name: "Flyway setup"
+  include_tasks:
+    file: flyway.yaml
+    apply:
+      tags:
+        - flyway
+  tags: flyway
+
+- name: "Dependencies needed for GH actions"
+  include_tasks: dependencies.yaml
+
+- name: "Runner config"
+  include_tasks: 
+    file: runner.yaml 
+    apply:
+      tags:
+        - github
+  tags: github

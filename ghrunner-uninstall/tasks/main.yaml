@@ -1,0 +1,31 @@
+---
+
+- name: "Create backup directory"
+  file:
+    path: "/opt/ghrunner-backup/{{ ansible_date_time.iso8601 }}"
+    state: directory
+  register: backup_dir
+
+- name: "Find ghrunner instances to backup"
+  find:
+    paths: "{{ user.home }}"
+    file_type: any
+    use_regex: true
+    patterns: 'actions-runner.*'
+  register: ghrunner_dirs
+
+- name: "Backup ghrunner instances"
+  copy:
+    src: "{{ item }}"
+    dest: "{{ backup_dir }}/"
+    remote_src: true
+  with_items: "{{ ghrunner_dirs.files | map(attribute='path') | list }}"
+
+  #- name: "Dependencies uninstall"
+  #  include_tasks: dependencies.yaml
+  #
+  #- name: "User deletion"
+  #  include_tasks: user.yaml
+  #
+  #- name: "Runner config"
+  #  include_tasks: runner.yaml 

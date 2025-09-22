@@ -1,0 +1,9 @@
+---
+
+- name: "Set permission"
+  file:
+    path: "{{ item }}"
+    owner: "{{ user.name }}"
+    group: "{{ user.group }}"
+    recurse: true
+  loop: "{{ app_home }}"

@@ -1,0 +1,9 @@
+---
+
+- name: "Service restart"
+  include_tasks: restart.yaml
+  listen: "service restart"
+
+- name: "Set permission"
+  include_tasks: permission.yaml
+  listen: "permission"

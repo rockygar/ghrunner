@@ -1,0 +1,78 @@
+---
+
+- name: "Populate service facts"
+  service_facts:
+
+- name: "Get GH runner services"
+  set_fact:
+    ghrunner_services: "{{ ansible_facts.services | dict2items | selectattr('value.status', '==', 'enabled') | selectattr('value.name', 'search', 'actions\\.runner\\._services.*') | map(attribute='key') }}"
+
+- name: "Get GH runner working dir for each instance"
+  systemd_service:
+    name: "{{ item }}"
+  register: systemd_info
+  loop: "{{ ghrunner_services }}"
+
+- name: "Extract working dir for each instance"
+  set_fact: 
+    work_dir: "{{ systemd_info.results | map(attribute='status.WorkingDirectory') }}"
+
+- name: "Copy .env file"
+  template:
+    src: .env
+    dest: "{{ item }}/.env"
+    owner: "{{ user.name }}"
+    group: "{{ user.group }}"
+  loop: "{{ work_dir }}"
+  notify: "service restart"
+
+  #- name: "Populate service facts"
+  #  service_facts:
+  #
+  #- set_fact:
+  #    ghrunner_services: "{{ ansible_facts.services | dict2items | selectattr('value.status', '==', 'enabled') | selectattr('value.name', 'search', 'actions\\.runner\\._services.*') }}"
+  #
+  #- name: "Restart services"
+  #  service:
+  #    name: "{{ item.value.name }}"
+  #    state: restarted
+  #  loop: "{{ ghrunner_services }}"
+  #  loop_control:
+  #    label: "{{ item.key }}"
+
+  #- name: "Create temporary dir to extract archive"
+  #  tempfile:
+  #    state: directory
+  #    suffix: "-github-runner"
+  #  register: temp_dir
+  
+  #- name: "Extract action-runner archive"
+  #  unarchive:
+  #    src: actions-runner-linux-x64.tar.gz
+  #    dest: "{{ temp_dir.path }}"
+
+  #- name: "Copy .env file"
+  #  template:
+  #    src: .env
+  #    dest: "{{ temp_dir.path }}/.env"
+ 
+  #- name: "Create runner instances"
+  #  copy: 
+  #    src: "{{ temp_dir.path }}/"
+  #    dest: "{{ user.home + '/actions-runner-%s' | format(item) }}"
+  #    owner: "{{ user.name }}"
+  #    group: "{{ user.group }}"
+  #    force: true
+  #    directory_mode: yes
+  #    remote_src: yes
+  #  loop: "{{ range(1,6) | list }}"
+
+  #- name: "Configure action-runner instance"
+  #  shell: "./config.sh --url https://github.adgr.net/enterprises/viseca-card-services-sa --token *********** --name ulxxptvghr04-5 --runnergroup cicd-linux --labels cicd-linux-04"
+  #  args:
+  #    chdir: "{{ user.home }}/actions-runner-1"
+
+  #- name: "Purge temp dir"
+  #  file:
+  #    path: "{{ temp_dir.path }}"
+  #    state: absent

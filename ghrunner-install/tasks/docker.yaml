@@ -1,0 +1,58 @@
+---
+# REDHAT Family 
+
+- name: Reset container-tools module
+  command: dnf -y module reset container-tools
+  args: { warn: false }
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Remove Podman/Buildah
+  dnf:
+    name:
+      - podman-docker
+      - podman
+      - buildah
+      - skopeo
+      - containers-common
+    state: absent
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Install Docker CE (RHEL)
+  dnf:
+    name:
+      - docker-ce
+    state: present
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Enable and start Docker (RHEL)
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: yes
+  when: ansible_facts.os_family == "RedHat"
+
+
+# SUSE Family
+
+- name: "Install Docker"
+  zypper:
+    name: docker
+    disable_gpg_check: true
+    disable_recommends: false
+    state: latest
+    enabled: yes
+  when: ansible_facts.os_family == "Suse"
+
+- name: Enable and start Docker (SUSE)
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: yes
+  when: ansible_facts.os_family == "Suse"
+
+- name: "Configure Docker rootless"
+  shell: "source {{ user.home }}/.bashrc && dockerd-rootless-setuptool.sh install"
+  become_user: "{{ user.name }}"
+
+- name: "Enable lingering for {{ user.name }}"
+  shell: "loginctl enable-linger {{ user.name }}"

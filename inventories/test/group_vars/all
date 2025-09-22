@@ -1,0 +1,24 @@
+user:
+  name: ghrunner
+  group: ghrunner
+  uid: 1011
+  home: /opt/ghrunner
+
+ghrunner:
+  deps_dir: "{{ user.home }}/dependencies"
+
+dotnet:
+  home: "{{ user.home }}/dotnet"
+
+maven:
+  install_dir: "{{ user.home }}/maven"
+  home: "{{ user.home }}/maven/apache-maven"
+
+flyway:
+  install_dir: "{{ user.home }}/flyway-cli"
+  home: "{{ user.home }}/flyway-cli/flyway"
+
+nuget:
+  home: "{{ user.home }}/.nuget/NuGet"
+  config: "{{ user.home }}/.nuget/NuGet/NuGet.Config"
+  artifactory_endpoint: "https://artifactory.adgrtest.net/artifactory/api/nuget/v3/nuget/index.json"

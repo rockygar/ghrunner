@@ -1,0 +1,17 @@
+---
+
+- name: "Create NuGet home directory"
+  file:
+    path: "{{ nuget.home }}"
+    state: directory
+
+- name: "Template NuGet configuration file"
+  template:
+    src: NuGet.Config
+    dest: "{{ nuget.home }}/NuGet.Config"
+
+- name: "Set permission on Nuget directory"
+  set_fact:
+    app_home: "{{ app_home + [nuget.home] }}"
+  changed_when: true
+  notify: permission

@@ -1,0 +1,42 @@
+---
+
+- name: "Uninstall Docker rootless for user {{ user.name }}"
+  shell: "source {{ user.home }}/.bashrc && dockerd-rootless-setuptool.sh uninstall"
+  become_user: "{{ user.name }}"
+
+- name: "Uninstall Docker and Zulu"
+  zypper:
+    name: "{{ item }}"
+    clean_deps: true
+    disable_gpg_check: true
+    disable_recommends: false
+    state: absent
+  with_items: "{{ ghrunner.packages }}"
+
+
+- name: "Disable lingering for {{ user.name }}"
+  shell: "loginctl disable-linger {{ user.name }}"
+
+- name: "Create backup directory"
+  file:
+    path: /opt/ghrunner-backup
+    state: directory
+
+- name: "Find ghrunner instances to backup"
+  find:
+    paths: "{{ user.home }}"
+    file_type: any 
+    use_regex: true 
+    patterns: 'actions-runner.*'
+  register: ghrunnerdirs
+
+- set_fact:
+    instances: "{{ ghrunner-dirs.files | map(attribute='path') | list }}" 
+
+- name: "Backup ghrunner instances"
+  copy:
+    src: "{{ item }}"
+    dest: /opt/ghrunner-backup/
+    remote_src: true
+  with_items: instances
+

@@ -1,0 +1,29 @@
+---
+
+- name: "Create Flyway home directory"
+  file:
+    path: "{{ flyway.install_dir }}"
+    state: directory
+
+- name: "Extract Flyway archive"
+  unarchive:
+    src: flyway.tar.gz
+    dest: "{{ flyway.install_dir }}"
+    list_files: true
+  register: flyway_archive
+
+- set_fact:
+    flyway_version: "{{ flyway_archive.files | first | regex_search('^[\\w\\d\\.\\-\\_\\,\\:]+') | join('') }}"
+
+- name: "Create Flyway symlink"
+  file:
+    src: "{{ flyway.install_dir }}/{{ flyway_version }}"
+    dest: "{{ flyway.home }}"
+    state: link
+    force: true
+
+- name: "Set permission on Flyway directory"
+  set_fact:
+    app_home: "{{ app_home + [flyway.install_dir] }}"
+  changed_when: true
+  notify: permission

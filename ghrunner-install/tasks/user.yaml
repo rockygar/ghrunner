@@ -1,0 +1,25 @@
+---
+
+- name: "Create {{ user.group }} group"
+  group:
+    name: "{{ user.group }}"
+    state: present
+  become_user: root
+
+- name: "Create {{ user.name }} user"
+  user:
+    name: "{{ user.name }}"
+    group: "{{ user.group }}"
+    comment: User for GutHub self-hosted runner
+    uid: "{{ user.uid }}"
+    create_home: yes
+    home: "{{ user.home }}"
+    shell: /bin/bash
+  become_user: root
+
+- name: "Copy .bashrc file"
+  copy:
+    src: .bashrc
+    dest: "{{ user.home }}/.bashrc"
+    owner: "{{ user.name }}"
+    group: "{{ user.group }}"

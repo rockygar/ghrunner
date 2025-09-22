@@ -1,0 +1,61 @@
+---
+
+- name: "Install Java (SUSE)"
+  zypper:
+    name: "{{ item }}"
+    disable_gpg_check: true
+    disable_recommends: false
+    state: latest
+  with_items: 
+    - zulu17
+    - zulu21
+  when: ansible_facts.os_family == "Suse"
+
+- name: "Install Java (RedHat)"
+  dnf:
+    name: "{{ item }}"
+    state: latest
+  with_items:
+    - zulu17
+    - zulu21
+  when: ansible_facts.os_family == "RedHat"
+
+- name: "Create Maven home directory"
+  file:
+    path: "{{ maven.install_dir }}"
+    state: directory
+
+- name: "Remove noexec from tmp mount"
+  lineinfile:
+    path: /etc/systemd/system/tmp.mount
+    regexp: '(^Options.*)noexec,(.*)'
+    line: '\1\2'
+    backrefs: yes
+    backup: yes
+
+- name: "Run systemctl-daemon reload"
+  systemd_service:
+    daemon_reload: true
+
+- name: "Extract maven archive"
+  unarchive:
+    src: apache-maven.tar.gz
+    dest: "{{ maven.install_dir }}"
+    list_files: true
+  register: maven_archive
+
+- set_fact:
+    maven_version: "{{ maven_archive.files | first | regex_search('(.*)(/.*)', '\\1') | join('') }}"
+
+- name: "Create Maven symlink"
+  file:
+    src: "{{ maven.install_dir }}/{{ maven_version }}"
+    dest: "{{ maven.home }}"
+    state: link
+    force: true
+
+- name: "Set permission on Maven directory"
+  set_fact:
+    app_home: "{{ app_home + [maven.install_dir] }}"
+  changed_when: true
+  notify: permission

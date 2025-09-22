@@ -1,0 +1,13 @@
+---
+
+- name: "Delete {{ user.name }} user"
+  user:
+    name: "{{ user.name }}"
+    state: absent
+    force: true
+  become_user: root
+
+- name: "Delete {{ user.group }} group"
+  group:
+    name: "{{ user.group }}"
+    state: absent
